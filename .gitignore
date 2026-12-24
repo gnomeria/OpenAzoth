@@ -8,3 +8,17 @@ legacy/assets/
 # old single-file prototype, superseded by src/
 legacy/
 tools/serve.py
+
+# personal: exported macros, secrets, captures (also checked by scripts/check-personal.mjs)
+*.ahk
+macros.json
+azoth.conf
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pcap
+*.pcapng
+*.har
+.claude/settings.local.json

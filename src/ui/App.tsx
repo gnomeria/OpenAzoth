@@ -10,6 +10,7 @@ import { PowerPage } from './power/PowerPage';
 import { DevicePage } from './device/DevicePage';
 import { SyncPage } from './sync/SyncPage';
 import { EditorPage } from './editor/EditorPage';
+import { MacrosPage } from './macros/MacrosPage';
 import { ExperimentalDialog } from './ExperimentalDialog';
 
 function Placeholder() {
@@ -40,6 +41,7 @@ export function App() {
   const blocked = connected && !online.value ? 'blocked' : '';
   let body;
   if (page.value === 'device') body = <DevicePage />;
+  else if (page.value === 'macros') body = <MacrosPage />;
   else if (page.value === 'editor') body = <EditorPage />;
   else if (!connected) body = <Placeholder />;
   else if (page.value === 'sync') body = <SyncPage />;

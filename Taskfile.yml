@@ -1,0 +1,80 @@
+version: "3"
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  setup:
+    desc: Install dependencies and enable the git hooks (once per clone)
+    preconditions:
+      - sh: command -v pre-commit
+        msg: pre-commit is required, see https://pre-commit.com
+      - sh: command -v gitleaks
+        msg: gitleaks is required, see https://github.com/gitleaks/gitleaks
+    cmds:
+      - npm install
+      - pre-commit install
+
+  keyd:install:
+    desc: Set up keyd for macros on Linux (once, asks for sudo)
+    platforms: [linux]
+    interactive: true
+    cmds:
+      - sudo ./server/install.sh
+
+  keyd:uninstall:
+    desc: Remove the keyd setup (asks for sudo)
+    platforms: [linux]
+    interactive: true
+    cmds:
+      - sudo ./server/install.sh uninstall
+
+  start:
+    desc: Build the page and serve it with the macro helper on http://127.0.0.1:5190
+    interactive: true
+    cmds:
+      - npm start
+
+  dev:
+    desc: Run the development server on http://127.0.0.1:5173
+    interactive: true
+    cmds:
+      - npm run dev
+
+  typecheck:
+    desc: Run the TypeScript type check
+    cmds:
+      - npm run typecheck
+
+  test:
+    desc: Run the unit tests
+    cmds:
+      - npm test -- {{.CLI_ARGS}}
+
+  build:
+    desc: Type-check and build dist/
+    cmds:
+      - npm run build
+
+  scan:
+    desc: Look for secrets in history and personal data in tracked files
+    cmds:
+      - gitleaks git --redact --no-banner
+      - node scripts/check-personal.mjs --all
+
+  hooks:
+    desc: Run the pre-commit hooks on what is staged now
+    cmds:
+      - pre-commit run
+
+  check:
+    desc: Run the type check, tests and scan
+    deps: [typecheck, test, scan]
+
+  ci:
+    desc: Run all checks and build
+    deps: [check]
+    cmds:
+      - task: build

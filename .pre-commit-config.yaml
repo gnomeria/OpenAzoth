@@ -1,0 +1,46 @@
+# Needs pre-commit and gitleaks. Enable once per clone: pre-commit install
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+repos:
+  - repo: local
+    hooks:
+      - id: secrets
+        name: Secrets in staged changes
+        entry: gitleaks git --pre-commit --staged --redact --no-banner
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: personal
+        name: Personal data in staged changes
+        entry: node scripts/check-personal.mjs
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: typecheck
+        name: Type check
+        entry: npm run --silent typecheck
+        language: system
+        pass_filenames: false
+        files: \.(ts|tsx|json)$
+      - id: test
+        name: Unit tests
+        entry: npm test --silent
+        language: system
+        pass_filenames: false
+        files: ^(src|server|tests)/|^package
+
+      # Second net, for commits made with --no-verify
+      - id: secrets-history
+        name: Secrets in history
+        entry: gitleaks git --redact --no-banner
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: personal-tree
+        name: Personal data in tracked files
+        entry: node scripts/check-personal.mjs --all
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

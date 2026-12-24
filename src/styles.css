@@ -235,3 +235,11 @@ button.sel-btn { background: var(--accent-soft); border-color: var(--accent); }
 .lever-switch { display: flex; align-items: center; gap: 4px; margin: 4px 0 8px; }
 .lever-rows .row label { width: 110px; }
 .lever-rows .row label.cur { color: var(--accent); font-weight: 600; }
+
+/* macros page */
+.kb button.k { color: inherit; }
+.kb button.k:disabled { opacity: .45; cursor: default; }
+.macro-steps { margin: 0; padding-left: 22px; }
+.macro-steps textarea { flex: 1; min-width: 240px; min-height: 40px; }
+.macro-steps .chk { display: flex; align-items: center; gap: 4px; }
+.macro-cmd { height: auto; }
