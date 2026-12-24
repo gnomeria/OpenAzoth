@@ -87,6 +87,45 @@ OpenAzoth is a **web page** for the ROG Azoth keyboard: open it, click *Connect 
 > [!TIP]
 > The keyboard can't report key maps, lighting colors or OLED content, so the page keeps what you set in the browser, per keyboard (by serial number) and per profile. Use **Sync settings** to push it all back after a reset or on another computer.
 
+## Macros on Linux (this fork)
+
+The Azoth firmware has no macros, so this fork plays them on the computer with [keyd](https://github.com/rvaiya/keyd). The
+**Macros** page needs a small local helper; the hosted page can't save them.
+
+Install [Task](https://taskfile.dev), [pre-commit](https://pre-commit.com) and [gitleaks](https://github.com/gitleaks/gitleaks), then:
+
+```bash
+sudo pacman -S keyd
+task setup           # once: dependencies and git hooks
+task keyd:install    # once: asks for sudo
+task start           # then open http://127.0.0.1:5190/
+```
+
+Without Task, run the commands listed in `Taskfile.yml` yourself.
+
+On the Macros page, click **Write to keyd again** once to install the Caps layer. The helper only has to run while you edit;
+keyd plays the macros by itself.
+
+- **Caps layer**: the same keys as the Karabiner config on the Mac (hold Caps: `hjkl` arrows, `d` Backspace, `space` Enter, …).
+  A Caps tap still sends Caps Lock, which Hyprland's `caps:escape` turns into Escape. Other keys send Ctrl+Super+Alt+Shift+key.
+- **Scope**: only the Azoth, by cable (`0b05:1a83`) or its 2.4 GHz receiver (`0b05:1a85`). Not Bluetooth.
+- **Files**: `~/.config/better-azoth/macros.json` (your macros) and `/etc/keyd/azoth.conf` (generated).
+- **Root access**: `install.sh` lets your account run one root script without a password. keyd can run commands as root, so that
+  script only accepts key names and refuses everything else.
+- **Emergency stop**: hold Backspace + Escape + Enter to kill keyd.
+- **Remove**: `task keyd:uninstall`
+
+### Windows
+
+**Export for Windows** on the Macros page downloads `better-azoth.ahk` with the same Caps layer and your saved macros.
+
+1. Install [AutoHotkey v2](https://www.autohotkey.com/).
+2. Press `Win+R`, type `shell:startup`, and put the file in that folder.
+3. Double-click it once; after that it starts with Windows. Export again after changing macros.
+
+Differences from Linux: it applies to every keyboard, unused Caps keys do nothing (Windows opens Office apps on
+Ctrl+Win+Alt+Shift combinations), and it has no effect in programs running as administrator unless the script does too.
+
 ## Why
 
 For the Azoth, the official web configurator runs in "Legacy Mode": you have to install a desktop companion before you can change any setting.
@@ -104,11 +143,17 @@ The settings live in the keyboard itself. A browser can send them over WebHID di
 ## Development
 
 ```bash
-npm install
-npm run dev        # http://127.0.0.1:5173
-npm test           # protocol and image-processing unit tests
-npm run build      # outputs dist/
+task setup         # dependencies and git hooks
+task dev           # http://127.0.0.1:5173
+task check         # type check, unit tests, secret and personal data scan
+task build         # outputs dist/
 ```
+
+`task` alone lists everything. The npm scripts (`npm run dev`, `npm test`, `npm run build`) work too.
+
+The git hooks need [pre-commit](https://pre-commit.com) and [gitleaks](https://github.com/gitleaks/gitleaks). They stop secrets, home
+paths, e-mail addresses and exported macros. Add your own private strings, such as the keyboard's serial number, to
+`.git/info/personal-patterns`, one per line.
 
 Dependencies only point one way:
 

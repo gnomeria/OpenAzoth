@@ -6,6 +6,7 @@ import { t, type MessageKey } from '../i18n';
 import { ISSUES_URL } from './links';
 
 const GLOBAL_PAGES: [Page, string, MessageKey][] = [
+  ['macros', '⌘', 'nav.macros'],
   ['sync', '⟳', 'nav.sync'],
   ['power', '⚡', 'nav.power'],
   ['editor', '✎', 'nav.editor'],
